@@ -14,7 +14,7 @@ below; validation evidence in the session that produced this release).
 
 ## Architecture overview
 
-One accountable **orchestrator** coordinates **21 specialists** across six
+One accountable **orchestrator** coordinates **19 specialists** across six
 departments. Specialists never delegate to each other (enforced by
 `subagent: deny`); only the orchestrator launches them, at most **two
 concurrently**, and it evaluates every result before integrating it.
@@ -29,8 +29,7 @@ orchestrator (primary, default agent — accountable owner)
 ├── ASSURE         qa-engineer · test-automation-engineer ·
 │                  cybersecurity-engineer · reviewer · design-reviewer ·
 │                  debugger
-└── OPERATE        devops-sre-engineer · performance-capacity-engineer ·
-                   release-manager
+└── OPERATE        devops-sre-engineer (incl. capacity/load validation)
 ```
 
 Workflow routing (who runs for what) is encoded in the orchestrator prompt as
@@ -42,28 +41,26 @@ invokes only the specialists a task actually needs.
 
 | Agent | Primary responsibility | Model | Mode | Permissions | Delegates to |
 |---|---|---|---|---|---|
-| `orchestrator` | Task ownership: plan, route, integrate, verify, deliver | `opencode-go/mimo-v2.6-flash` | primary | edit ✓, shell ask, subagent deny→22 allows | all specialists + `explore` |
-| `product-manager` | Requirements, scope, stories, acceptance criteria, MVP, metrics | `opencode-go/glm-5.3-flash` | all | read-only (edit deny), subagent deny | — |
-| `ux-researcher` | User problems, JTBD, journeys, usability/IA research, a11y needs | `opencode/glm-5.3-flash-free` | all | read-only, subagent deny | — |
-| `researcher` | External facts: official docs, alternatives, comparisons | `opencode/mimo-v2.6-flash-free` | all | read-only, subagent deny | — |
-| `architect` | System/DB/API design, trade-offs, security boundaries, decision records | `opencode-go/mimo-v2.6-flash` | all | read-only, subagent deny | — |
-| `design-intelligence` | Design systems, interaction patterns, usability problems, differentiation | `opencode/longcat-2.5-free` | all | read-only, subagent deny | — |
-| `technical-seo-engineer` | Crawlability, metadata, structured data, CWV (web-surface products only) | `opencode/glm-5.3-flash-free` | all | read-only, subagent deny | — |
-| `ui-design` | Art direction, IA, tokens, component/motion specs, handoff | `opencode-go/glm-5.3-flash` | all | read-only, subagent deny | — |
-| `ui-engineer` | Token-exact implementation, states, a11y, screenshot-driven refinement | `opencode-go/mimo-v2.6-flash` | all | edit ✓, subagent deny | — |
-| `design-reviewer` | Independent rendered-UI gate: screenshot inspection, §10 rubric scoring, severity-ranked findings | `opencode-go/mimo-v2.6-flash` | all | read-only (edit deny), subagent deny | — |
-| `backend-engineer` | NestJS/FastAPI, PostgreSQL/MongoDB, Prisma, Redis, authN/authZ, data integrity | `opencode-go/deepseek-v4.1-flash` | all | edit ✓, subagent deny | — |
-| `ai-engineer` | LLM integrations, tool calling, RAG, evaluation, cost/latency budgets | `opencode-go/deepseek-v4.1-flash` | all | edit ✓, subagent deny | — |
-| `database-engineer` | Schema, indexing, query optimization, migrations, pooling, lifecycle | `opencode-go/deepseek-v4.1-flash` | all | edit ✓, subagent deny | — |
-| `technical-writer` | Architecture/API docs, onboarding, runbooks, doc maintenance | `opencode/mimo-v2.6-flash-free` | all | edit ✓ (docs), subagent deny | — |
-| `qa-engineer` | Test strategy, AC traceability, functional testing, release verdict | `opencode-go/deepseek-v4.1-flash` | all | read-only, subagent deny | — |
-| `test-automation-engineer` | Test architecture, Playwright/API tests, fixtures, CI, flaky tests | `opencode-go/mimo-v2.6-flash` | all | edit ✓, subagent deny | — |
-| `cybersecurity-engineer` | Threat modelling, OWASP assessment, severity-rated findings + remediation specs | `opencode-go/glm-5.3-flash` | all | read-only (separation of duties), subagent deny | — |
-| `debugger` | Root cause, reproduction, minimal safe fix, regression identification | `opencode/deepseek-v4.1-flash-free` | all | edit ✓, subagent deny | — |
-| `reviewer` | Read-only quality gate: security, correctness, coverage, readiness verdict | `opencode-go/glm-5.3-flash` | all | read-only, subagent deny | — |
-| `devops-sre-engineer` | CI/CD, Docker, infra, observability, backup/rollback, incident readiness | `opencode-go/deepseek-v4.1-flash` | all | edit ✓, subagent deny | — |
-| `performance-capacity-engineer` | Load/stress testing, p50/p95/p99 evidence, bottlenecks, capacity | `opencode-go/mimo-v2.6-flash` | all | edit ✓, subagent deny | — |
-| `release-manager` | Release checklist, versioning, rollback readiness, risk sign-off | `opencode-go/mimo-v2.6-flash` | all | edit ✓ (artifacts), subagent deny | — |
+| `orchestrator` | Task ownership: plan, route, integrate, verify, deliver | `opencode-go/mimo-v2.6-flash` | primary | edit ✓, shell ask, subagent deny→20 allows | all specialists + `explore` |
+| `product-manager` | Requirements, scope, stories, acceptance criteria, MVP, metrics | `opencode-go/glm-5.3-flash` | subagent | read-only (edit deny), subagent deny | — |
+| `ux-researcher` | User problems, JTBD, journeys, usability/IA research, a11y needs | `opencode/glm-5.3-flash-free` | subagent | read-only, subagent deny | — |
+| `researcher` | External facts: official docs, alternatives, comparisons | `opencode/mimo-v2.6-flash-free` | subagent | read-only, subagent deny | — |
+| `architect` | System/DB/API design, trade-offs, security boundaries, decision records | `opencode-go/mimo-v2.6-flash` | subagent | read-only, subagent deny | — |
+| `design-intelligence` | Design systems, interaction patterns, usability problems, differentiation | `opencode/longcat-2.5-free` | subagent | read-only, subagent deny | — |
+| `technical-seo-engineer` | Crawlability, metadata, structured data, CWV (web-surface products only) | `opencode/glm-5.3-flash-free` | subagent | read-only, subagent deny | — |
+| `ui-design` | Art direction, IA, tokens, component/motion specs, handoff | `opencode-go/glm-5.3-flash` | subagent | read-only, subagent deny | — |
+| `ui-engineer` | Token-exact implementation, states, a11y, screenshot-driven refinement | `opencode-go/mimo-v2.6-flash` | subagent | edit ✓, subagent deny | — |
+| `design-reviewer` | Independent rendered-UI gate: screenshot inspection, §10 rubric scoring, severity-ranked findings | `opencode-go/mimo-v2.6-flash` | subagent | read-only (edit deny), subagent deny | — |
+| `backend-engineer` | NestJS/FastAPI, PostgreSQL/MongoDB, Prisma, Redis, authN/authZ, data integrity | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
+| `ai-engineer` | LLM integrations, tool calling, RAG, evaluation, cost/latency budgets | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
+| `database-engineer` | Schema, indexing, query optimization, migrations, pooling, lifecycle | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
+| `technical-writer` | Architecture/API docs, onboarding, runbooks, doc maintenance | `opencode/mimo-v2.6-flash-free` | subagent | edit ✓ (docs), subagent deny | — |
+| `qa-engineer` | Test strategy, AC traceability, functional testing, release verdict | `opencode-go/deepseek-v4.1-flash` | subagent | read-only, subagent deny | — |
+| `test-automation-engineer` | Test architecture, Playwright/API tests, fixtures, CI, flaky tests | `opencode-go/mimo-v2.6-flash` | subagent | edit ✓, subagent deny | — |
+| `cybersecurity-engineer` | Threat modelling, OWASP assessment, severity-rated findings + remediation specs | `opencode-go/glm-5.3-flash` | subagent | read-only (separation of duties), subagent deny | — |
+| `debugger` | Root cause, reproduction, minimal safe fix, regression identification | `opencode/deepseek-v4.1-flash-free` | subagent | edit ✓, subagent deny | — |
+| `reviewer` | Read-only quality gate: security, correctness, coverage, readiness verdict, plus formal release readiness (checklist, versioning, migration/rollback, release notes, go/no-go) | `opencode-go/glm-5.3-flash` | subagent | read-only, subagent deny | — |
+| `devops-sre-engineer` | CI/CD, Docker, infra, observability, backup/rollback, incident readiness, plus infrastructure performance and capacity engineering | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
 
 **Read-only** = `edit * deny` (can still run shell with approval). Implementers
 keep shell `ask` and env/deny baselines from the global rules.
@@ -72,12 +69,12 @@ keep shell `ask` and env/deny baselines from the global rules.
 
 | Task | Required (in order) | Optional |
 |---|---|---|
-| New product/feature | product-manager → ux-researcher/researcher → architect → ui-design → ui-engineer/backend-engineer → design-reviewer (UI changed) → qa-engineer → reviewer → release-manager | design-intelligence (first, if visual direction undecided), cybersecurity (auth/data), devops-sre + performance (shipping) |
+| New product/feature | product-manager → ux-researcher/researcher → architect → ui-design → ui-engineer/backend-engineer → design-reviewer (UI changed) → qa-engineer → reviewer (final gate; release readiness when a formal review is required) | design-intelligence (first, if visual direction undecided), cybersecurity (auth/data), devops-sre (shipping, capacity) |
 | Bug fix | reproduce → debugger → responsible engineer → test-automation-engineer → qa-engineer → reviewer | — |
 | UI development | product requirements → design-intelligence (references) → ux-researcher (journeys/IA, significant work) → ui-design (direction + tokens, spec persisted §9) → ui-engineer (implements + §8 evidence) → design-reviewer (independent §10 gate) → bounded correction loop (3–5 rounds) → qa-engineer (functional/a11y) → reviewer | — |
 | AI feature | researcher → architect → ai-engineer → backend-engineer → evaluation evidence → cybersecurity → qa-engineer | — |
 | Security issue | cybersecurity-engineer → responsible engineer (fix) → test-automation (regression tests) → independent verification | — |
-| Operational change | architect → devops-sre-engineer → performance-capacity-engineer → qa-engineer → release-manager | — |
+| Operational change | architect → devops-sre-engineer (deploy, observability, capacity) → qa-engineer → reviewer (release readiness + go/no-go) | — |
 
 ## UI engineering standards and visual quality gate
 
@@ -166,7 +163,7 @@ selection is what is blocked, verified with a live `provider.no-route` test.)
 - `external_directory: ask` — anything outside the active workspace prompts.
 - Research/design/review/QA/security agents are edit-denied; only orchestrator
   and implementers may write; nobody but the orchestrator may launch
-  subagents, and only the 21 named specialists + built-in `explore`.
+  subagents, and only the 19 named specialists + built-in `explore`.
 - Rules are ordered (global first, agent last, last match wins — V2 semantics
   per official docs). Policies: none required beyond the model exclusions.
 
@@ -186,14 +183,14 @@ opencode reload
 ## Configuration validation
 
 ```sh
-opencode debug agents     # expect 29 entries: 22 custom + 7 built-in
+opencode debug agents     # expect 27 entries: 20 custom + 7 built-in
 opencode debug config     # parses without error; shows global opencode.jsonc
                           # (instructions array + playwright-cli rule present)
 opencode models           # escalation models present (disabled models still list)
 ```
 
 Check the essentials: `default_agent = orchestrator`, every custom agent's
-`model` resolves, modes are `primary`/`all`, specialists carry
+`model` resolves, modes are `primary`/`subagent`, specialists carry
 `subagent: deny`, the orchestrator's allow-list covers every specialist, and
 the 30 baseline rules appear in every merged ruleset, and the
 `instructions` array resolves to `ui-engineering-standards.md` (a live

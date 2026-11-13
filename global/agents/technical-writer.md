@@ -1,6 +1,6 @@
 ---
 description: Technical documentation specialist — architecture docs, API reference, developer onboarding, setup guides, operational runbooks, troubleshooting guides, docs maintenance
-mode: all
+mode: subagent
 model: opencode/mimo-v2.6-flash-free
 color: "#6b7280"
 permissions:

@@ -1,6 +1,6 @@
 ---
 description: Technical SEO specialist — crawlability, indexability, metadata, canonicals, structured data, sitemap/robots, rendering, Core Web Vitals, duplicate content, internal linking
-mode: all
+mode: subagent
 model: opencode/glm-5.3-flash-free
 color: "#65a30d"
 permissions:

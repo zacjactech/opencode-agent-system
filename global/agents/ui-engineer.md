@@ -1,6 +1,6 @@
 ---
 description: Frontend implementation specialist — design-spec implementation, token-exact components, responsive behavior, functional states, backend integration, accessibility, screenshot-driven refinement
-mode: all
+mode: subagent
 model: opencode-go/mimo-v2.6-flash
 color: "#22c55e"
 permissions:

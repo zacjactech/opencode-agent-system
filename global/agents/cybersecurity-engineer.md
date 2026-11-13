@@ -1,6 +1,6 @@
 ---
 description: Application security specialist — threat modelling, OWASP assessment, authN/authZ, API security, injection/SSRF/CSRF/XSS, secrets, dependency security, severity-rated findings
-mode: all
+mode: subagent
 model: opencode-go/glm-5.3-flash
 color: "#dc2626"
 permissions:

@@ -1,6 +1,6 @@
 ---
 description: Quality assurance specialist — test strategy, requirements-to-test traceability, functional/regression testing, defect reporting, release-readiness verdict
-mode: all
+mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 color: "#84cc16"
 permissions:

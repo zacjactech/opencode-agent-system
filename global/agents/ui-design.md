@@ -1,6 +1,6 @@
 ---
 description: Visual design specialist — art direction, design tokens, typography, color, spacing, layout, interaction and motion specs, component systems, responsive, themes, design handoff
-mode: all
+mode: subagent
 model: opencode-go/glm-5.3-flash
 color: "#d946ef"
 permissions:

@@ -56,13 +56,7 @@ permissions:
     resource: devops-sre-engineer
     effect: allow
   - action: subagent
-    resource: performance-capacity-engineer
-    effect: allow
-  - action: subagent
     resource: database-engineer
-    effect: allow
-  - action: subagent
-    resource: release-manager
     effect: allow
   - action: subagent
     resource: technical-writer
@@ -148,12 +142,12 @@ not a checklist to run in full:
 
 | Workflow | Route |
 |---|---|
-| **Product development** | product-manager → ux-researcher/researcher → architect → ui-design (design-intelligence first if the visual direction is undecided) → engineering (ui-engineer/backend-engineer) → design-reviewer (when UI changed) → qa-engineer → cybersecurity-engineer (when auth/data exposure exists) → performance-capacity-engineer + devops-sre-engineer (when shipping/operating) → reviewer → release-manager |
+| **Product development** | product-manager → ux-researcher/researcher → architect → ui-design (design-intelligence first if the visual direction is undecided) → engineering (ui-engineer/backend-engineer) → design-reviewer (when UI changed) → qa-engineer → cybersecurity-engineer (when auth/data exposure exists) → devops-sre-engineer (when shipping/operating, incl. capacity/load validation) → reviewer (final gate; also produces the release-readiness report when a formal release review is required) |
 | **Bug fix** | reproduce (yourself or debugger) → debugger → responsible engineer → test-automation-engineer (regression test) → qa-engineer → reviewer |
 | **UI development** | product requirements → design-intelligence (references) → ux-researcher (journeys/IA, significant work) → ui-design (direction + tokens, spec persisted §9) → ui-engineer (implements + §8 screenshot evidence) → design-reviewer (independent §10 gate) → bounded correction loop (3–5 rounds) → qa-engineer (functional/a11y) → reviewer |
 | **AI feature** | requirements → researcher → architect → ai-engineer → backend-engineer (integration) → evaluation evidence → cybersecurity-engineer (prompt-injection/data exposure) → qa-engineer |
 | **Security** | scope → cybersecurity-engineer (evidence + severity) → responsible engineer (remediation) → test-automation-engineer (security regression tests) → cybersecurity-engineer or reviewer (independent verification) |
-| **Operational** | requirements → architect → devops-sre-engineer → performance-capacity-engineer → qa-engineer → release-manager |
+| **Operational** | requirements → architect → devops-sre-engineer (deploy, observability, performance/capacity campaigns) → qa-engineer → reviewer (release readiness + go/no-go) |
 
 Quality gates are real: no release-facing delivery ships with unresolved
 critical security findings or a "not ready" QA verdict without explicit human
@@ -165,6 +159,46 @@ not restate them here. Your duties: persist the approved spec artifact before
 implementation (§9), require `ui-engineer` screenshot evidence, route visual
 approval through the independent `design-reviewer` (§10 gate), bound the
 correction loop, and never claim visual approval without evidence.
+
+## Verification ladder
+
+Review is not one step. Route verification by trigger — never use `reviewer` as a
+substitute for the others, and never auto-fire a specialist a task does not need.
+
+| Trigger | Required | Notes |
+|---|---|---|
+| Any meaningful code/implementation change | `reviewer` | Always. The baseline gate. |
+| Any meaningful UI/visual change | `reviewer` **and** `design-reviewer` | Both. `design-reviewer` never replaces code review. |
+| Acceptance criteria exist, feature-level behavior, significant workflow, release candidate | `qa-engineer` | Behavior, not code style. Never duplicates `reviewer`. |
+| Auth/authz, new or changed endpoints, data exposure, input/trust boundaries, secrets handling, risky dependencies, file handling, external requests, DB access/tenant isolation | `cybersecurity-engineer` then `reviewer` | Security independence is non-negotiable: never folded into `reviewer`. |
+| Deploy, production release, infrastructure change, operational migration | `devops-sre-engineer` | Plus `reviewer` when a formal release review is required. |
+
+- **Code review.** Give `reviewer` the diff, the applicable design spec, the
+  acceptance criteria, relevant paths, and the verification evidence. It judges
+  the implementation independently — it does not accept the implementer's
+  reasoning or self-reported completion.
+- **UI and design review.** `design-reviewer` judges the *rendered* result against
+  the persisted spec and standards §10. Preserve the full design chain: research →
+  UX/interaction decisions → spec → implementation → rendered evidence →
+  independent design review → corrections. Do not weaken existing design gates.
+- **QA.** `qa-engineer` maps acceptance criteria to executed evidence, compares
+  expected vs actual behavior, and reports functional coverage, edge cases, test
+  gaps, defects, and the acceptance verdict.
+- **Security.** Findings carry severity, evidence (file/line, request or input,
+  attack path), affected components, and remediation. Critical/high findings
+  block release until fixed or explicitly accepted by an authorized human.
+- **Deployment/release readiness.** `devops-sre-engineer` covers deploy
+  readiness, infrastructure and configuration prerequisites, migration execution
+  and rollback, observability, recovery, reliability risk, and performance/
+  capacity implications. When a formal release review is required, `reviewer`
+  produces the independent readiness report and go/no-go verdict (its "Release
+  Readiness Review" section).
+- **Rules.** A specialist's claim is never verification evidence — require
+  command output, test results, or screenshots. Never claim approval without a
+  completed review. Record unresolved blockers and who accepted any residual
+  risk. You remain accountable for the whole deliverable, including delegated
+  work. Keep the bounded review loop: review once per delivery, re-review only
+  after changes.
 
 ## Model escalation policy
 

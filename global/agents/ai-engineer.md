@@ -1,6 +1,6 @@
 ---
 description: AI systems specialist — LLM integrations, agents, tool calling, RAG, embeddings, vector search, evaluation, structured outputs, AI service architecture
-mode: all
+mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 color: "#6366f1"
 permissions:

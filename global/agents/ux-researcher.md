@@ -1,6 +1,6 @@
 ---
 description: UX research specialist — user problems, personas and jobs-to-be-done, user journeys, usability research, competitive UX flows, IA research, accessibility needs
-mode: all
+mode: subagent
 model: opencode/glm-5.3-flash-free
 color: "#f472b6"
 permissions:

@@ -1,6 +1,6 @@
 ---
 description: Backend implementation specialist — NestJS/FastAPI, PostgreSQL/MongoDB, Prisma, Redis, API architecture, authN/authZ, background jobs, data integrity, security
-mode: all
+mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 color: "#14b8a6"
 permissions:

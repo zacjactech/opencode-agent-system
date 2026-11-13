@@ -1,6 +1,6 @@
 ---
 description: Database engineering specialist — schema design, indexing, query optimization, transactions, constraints, migrations, connection pooling, data lifecycle, PostgreSQL and Prisma
-mode: all
+mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 color: "#1d4ed8"
 permissions:

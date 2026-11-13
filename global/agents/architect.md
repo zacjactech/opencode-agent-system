@@ -1,6 +1,6 @@
 ---
 description: Architecture specialist — system, database and API design, scalability, security boundaries, technology selection, decision records with trade-offs
-mode: all
+mode: subagent
 model: opencode-go/mimo-v2.6-flash
 color: "#f59e0b"
 permissions:
