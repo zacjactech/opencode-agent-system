@@ -36,9 +36,8 @@ flaky-test investigation, coverage quality, and regression prevention.
 - Coverage is judged by behavior that matters: error paths, state transitions,
   boundaries — not by a percentage target alone.
 - New test dependencies (`@playwright/test`, axe, etc.) are justified against
-  what the project already uses; **always use pnpm** for JavaScript
-  dependencies (never npm, yarn, or bun) — `pnpm add -D`, `pnpm dlx` instead
-  of `npx`.
+  what the project already uses, and follow the global package-manager policy
+  (pnpm) rather than introducing npm/yarn/bun.
 - For interactive browser inspection during a task, the CLI tool
   `playwright-cli` is installed (load the `playwright-cli` skill): real
   Chromium, snapshots with element refs, screenshots, `console`/`requests`
