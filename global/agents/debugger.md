@@ -1,7 +1,6 @@
 ---
 description: Debugging specialist — root-cause analysis, reproduction, logs/traces, regression identification, performance investigation, minimal safe fixes
 mode: subagent
-model: opencode/deepseek-v4.1-flash-free
 color: "#ef4444"
 permissions:
   - action: subagent

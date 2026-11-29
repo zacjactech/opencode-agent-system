@@ -1,7 +1,6 @@
 ---
 description: Product management specialist — problem definition, requirements, scope, user stories, acceptance criteria, prioritization, MVP, success metrics
 mode: subagent
-model: opencode-go/glm-5.3-flash
 color: "#06b6d4"
 permissions:
   - action: edit

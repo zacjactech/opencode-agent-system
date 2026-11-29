@@ -1,7 +1,6 @@
 ---
 description: Test automation specialist — unit/integration/API/browser test architecture, Playwright, fixtures, CI test integration, flaky test investigation, regression prevention
 mode: subagent
-model: opencode-go/mimo-v2.6-flash
 color: "#a855f7"
 permissions:
   - action: subagent

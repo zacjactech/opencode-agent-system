@@ -1,18 +1,19 @@
 {
   "$schema": "https://opencode.ai/config.json",
 
-  // Default session model, also used by the orchestrator (default_agent below).
-  // Verified available on opencode-go via `opencode models` on 2026-11-09.
-  "model": "opencode-go/mimo-v2.6-flash",
-
   // Central engineering coordinator. Specialist agents live in ./agents/*.md
   "default_agent": "orchestrator",
 
-  // Global UI engineering standards (pipeline, visual QA workflow, quality
-  // gate). Loaded after AGENTS.md in every session — agent files reference
-  // its sections instead of duplicating rules. `~/` resolves from $HOME, so
-  // it applies regardless of workspace location.
-  "instructions": ["~/.config/opencode/ui-engineering-standards.md"],
+  // Global instructions, loaded in order after AGENTS.md in every session.
+  // `~/` resolves from $HOME, so they apply regardless of workspace location.
+  // 1. UI engineering standards (pipeline, visual QA workflow, quality gate).
+  //    Agent files reference its sections instead of duplicating rules.
+  // 2. Agent coordination standard (ownership, cross-session communication,
+  //    conflict prevention, free-first model use, handoff, recovery).
+  "instructions": [
+    "~/.config/opencode/ui-engineering-standards.md",
+    "~/.config/opencode/swarm-coordination.md"
+  ],
 
   // Models excluded from selection: Muse Spark contributor models are not
   // approved for private source code or confidential material (their

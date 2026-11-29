@@ -1,7 +1,6 @@
 ---
 description: Design intelligence specialist — design-system research, real implementation patterns, interaction conventions, usability problems, IA patterns, visual differentiation, interface references
 mode: subagent
-model: opencode/longcat-2.5-free
 color: "#ec4899"
 permissions:
   - action: edit

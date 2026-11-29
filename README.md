@@ -4,7 +4,7 @@ A portable global OpenCode agent system for professional full-stack software
 engineering, AI development, SaaS, and product engineering — built for
 efficient use of an OpenCode Go subscription.
 
-Validated against **OpenCode v2.2.7** (V2 configuration schema; the V1 keys
+Validated against **OpenCode v2.3.0** (V2 configuration schema; the V1 keys
 `permission`/`bash`/`task` are *not* used).
 
 Upgraded **2026-11-12** with the UI Engineering System: global UI standards
@@ -14,7 +14,7 @@ below; validation evidence in the session that produced this release).
 
 ## Architecture overview
 
-One accountable **orchestrator** coordinates **19 specialists** across six
+One accountable **orchestrator** coordinates **20 specialists** across six
 departments. Specialists never delegate to each other (enforced by
 `subagent: deny`); only the orchestrator launches them, at most **two
 concurrently**, and it evaluates every result before integrating it.
@@ -37,30 +37,54 @@ six default routes: product development, bug fix, UI development, AI feature,
 security, operational. Routes are defaults, not checklists — the orchestrator
 invokes only the specialists a task actually needs.
 
+## Parallel execution & session swarms
+
+The `swarm/` control plane (`@opencode-swarm/control-plane`, CLI
+`opencode-swarm`) turns a JSON plan into dependency-aware parallel work:
+`analyzePlan` derives workstreams, the scheduler releases tasks the moment
+their dependencies complete (phases are organisational, never barriers), and
+one `swarm-lead` session per workstream executes in an isolated git
+worktree under free-first model routing with bounded paid escalation.
+
+- Unattended sessions run under a permission gate (allow-list-only shell
+  policy, containment across the project root and every worktree, audited
+  decisions) and an idle-timeout watchdog.
+- Sessions coordinate through the durable state directory (briefs, progress
+  reports, handoffs) and message each other directly over ISCP
+  (`opencode-swarm iscp …`) — no relay through the manager.
+- Integration validates ownership, overlap, contracts and verification
+  commands before merging into `swarm/integration/<plan.id>`; conflicts are
+  returned to the responsible swarm, never resolved automatically.
+
+Documentation: [architecture](docs/swarm-architecture.md),
+[model routing](docs/model-routing.md),
+[operations runbook](docs/swarm-operations.md).
+
 ## Agent directory (capability matrix)
 
-| Agent | Primary responsibility | Model | Mode | Permissions | Delegates to |
-|---|---|---|---|---|---|
-| `orchestrator` | Task ownership: plan, route, integrate, verify, deliver | `opencode-go/mimo-v2.6-flash` | primary | edit ✓, shell ask, subagent deny→20 allows | all specialists + `explore` |
-| `product-manager` | Requirements, scope, stories, acceptance criteria, MVP, metrics | `opencode-go/glm-5.3-flash` | subagent | read-only (edit deny), subagent deny | — |
-| `ux-researcher` | User problems, JTBD, journeys, usability/IA research, a11y needs | `opencode/glm-5.3-flash-free` | subagent | read-only, subagent deny | — |
-| `researcher` | External facts: official docs, alternatives, comparisons | `opencode/mimo-v2.6-flash-free` | subagent | read-only, subagent deny | — |
-| `architect` | System/DB/API design, trade-offs, security boundaries, decision records | `opencode-go/mimo-v2.6-flash` | subagent | read-only, subagent deny | — |
-| `design-intelligence` | Design systems, interaction patterns, usability problems, differentiation | `opencode/longcat-2.5-free` | subagent | read-only, subagent deny | — |
-| `technical-seo-engineer` | Crawlability, metadata, structured data, CWV (web-surface products only) | `opencode/glm-5.3-flash-free` | subagent | read-only, subagent deny | — |
-| `ui-design` | Art direction, IA, tokens, component/motion specs, handoff | `opencode-go/glm-5.3-flash` | subagent | read-only, subagent deny | — |
-| `ui-engineer` | Token-exact implementation, states, a11y, screenshot-driven refinement | `opencode-go/mimo-v2.6-flash` | subagent | edit ✓, subagent deny | — |
-| `design-reviewer` | Independent rendered-UI gate: screenshot inspection, §10 rubric scoring, severity-ranked findings | `opencode-go/mimo-v2.6-flash` | subagent | read-only (edit deny), subagent deny | — |
-| `backend-engineer` | NestJS/FastAPI, PostgreSQL/MongoDB, Prisma, Redis, authN/authZ, data integrity | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
-| `ai-engineer` | LLM integrations, tool calling, RAG, evaluation, cost/latency budgets | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
-| `database-engineer` | Schema, indexing, query optimization, migrations, pooling, lifecycle | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
-| `technical-writer` | Architecture/API docs, onboarding, runbooks, doc maintenance | `opencode/mimo-v2.6-flash-free` | subagent | edit ✓ (docs), subagent deny | — |
-| `qa-engineer` | Test strategy, AC traceability, functional testing, release verdict | `opencode-go/deepseek-v4.1-flash` | subagent | read-only, subagent deny | — |
-| `test-automation-engineer` | Test architecture, Playwright/API tests, fixtures, CI, flaky tests | `opencode-go/mimo-v2.6-flash` | subagent | edit ✓, subagent deny | — |
-| `cybersecurity-engineer` | Threat modelling, OWASP assessment, severity-rated findings + remediation specs | `opencode-go/glm-5.3-flash` | subagent | read-only (separation of duties), subagent deny | — |
-| `debugger` | Root cause, reproduction, minimal safe fix, regression identification | `opencode/deepseek-v4.1-flash-free` | subagent | edit ✓, subagent deny | — |
-| `reviewer` | Read-only quality gate: security, correctness, coverage, readiness verdict, plus formal release readiness (checklist, versioning, migration/rollback, release notes, go/no-go) | `opencode-go/glm-5.3-flash` | subagent | read-only, subagent deny | — |
-| `devops-sre-engineer` | CI/CD, Docker, infra, observability, backup/rollback, incident readiness, plus infrastructure performance and capacity engineering | `opencode-go/deepseek-v4.1-flash` | subagent | edit ✓, subagent deny | — |
+| Agent | Primary responsibility | Mode | Permissions | Delegates to |
+|---|---|---|---|---|
+| `orchestrator` | Task ownership: plan, route, integrate, verify, deliver | primary | edit ✓, shell ask, subagent deny→20 allows | all specialists + `explore` |
+| `product-manager` | Requirements, scope, stories, acceptance criteria, MVP, metrics | subagent | read-only (edit deny), subagent deny | — |
+| `ux-researcher` | User problems, JTBD, journeys, usability/IA research, a11y needs | subagent | read-only, subagent deny | — |
+| `researcher` | External facts: official docs, alternatives, comparisons | subagent | read-only, subagent deny | — |
+| `architect` | System/DB/API design, trade-offs, security boundaries, decision records | subagent | read-only, subagent deny | — |
+| `design-intelligence` | Design systems, interaction patterns, usability problems, differentiation | subagent | read-only, subagent deny | — |
+| `technical-seo-engineer` | Crawlability, metadata, structured data, CWV (web-surface products only) | subagent | read-only, subagent deny | — |
+| `ui-design` | Art direction, IA, tokens, component/motion specs, handoff | subagent | read-only, subagent deny | — |
+| `ui-engineer` | Token-exact implementation, states, a11y, screenshot-driven refinement | subagent | edit ✓, subagent deny | — |
+| `design-reviewer` | Independent rendered-UI gate: screenshot inspection, §10 rubric scoring, severity-ranked findings | subagent | read-only (edit deny), subagent deny | — |
+| `backend-engineer` | NestJS/FastAPI, PostgreSQL/MongoDB, Prisma, Redis, authN/authZ, data integrity | subagent | edit ✓, subagent deny | — |
+| `ai-engineer` | LLM integrations, tool calling, RAG, evaluation, cost/latency budgets | subagent | edit ✓, subagent deny | — |
+| `database-engineer` | Schema, indexing, query optimization, migrations, pooling, lifecycle | subagent | edit ✓, subagent deny | — |
+| `technical-writer` | Architecture/API docs, onboarding, runbooks, doc maintenance | subagent | edit ✓ (docs), subagent deny | — |
+| `qa-engineer` | Test strategy, AC traceability, functional testing, release verdict | subagent | read-only, subagent deny | — |
+| `test-automation-engineer` | Test architecture, Playwright/API tests, fixtures, CI, flaky tests | subagent | edit ✓, subagent deny | — |
+| `cybersecurity-engineer` | Threat modelling, OWASP assessment, severity-rated findings + remediation specs | subagent | read-only (separation of duties), subagent deny | — |
+| `debugger` | Root cause, reproduction, minimal safe fix, regression identification | subagent | edit ✓, subagent deny | — |
+| `reviewer` | Read-only quality gate: security, correctness, coverage, readiness verdict, plus formal release readiness (checklist, versioning, migration/rollback, release notes, go/no-go) | subagent | read-only, subagent deny | — |
+| `devops-sre-engineer` | CI/CD, Docker, infra, observability, backup/rollback, incident readiness, plus infrastructure performance and capacity engineering | subagent | edit ✓, subagent deny | — |
+| `swarm-lead` | Workstream execution under orchestrator authority: brief, delegation, progress reports, handoff | subagent | edit ✓, subagent deny | — |
 
 **Read-only** = `edit * deny` (can still run shell with approval). Implementers
 keep shell `ask` and env/deny baselines from the global rules.
@@ -128,19 +152,18 @@ files reference its sections instead of duplicating rules:
 
 ## Model allocation and escalation
 
-Allocation is hybrid: free-tier models for research/analysis, economical
-`opencode-go` flash models for engineering (see the matrix above). All model
-IDs were verified against `opencode models` on v2.2.6 before assignment.
+No model is pinned in agent frontmatter, global configuration or the capability
+matrix. The session owner chooses the model with `/models`, `/agent` or
+`opencode run --model`; the swarm router reads the live catalogue and applies
+the free-first policy in [model routing](docs/model-routing.md). `/deep-reason`
+and `/fast-execute` are prompt shapes only — they inherit the session model.
 
-Escalation models (never assigned permanently; per-run override only, with a
-one-sentence reason recorded in the delivery summary):
-
-- `opencode-go/mimo-v2.6-pro` · `opencode-go/deepseek-v4-pro` ·
-  `opencode-go/kimi-k2.7-code` · `opencode-go/glm-5.3`
-
-Triggers: repeated bounded-task failure · high-impact architecture decisions ·
-concurrency/distributed problems · security-sensitive changes · persistent
-debugging failure · unresolved critical reviewer findings.
+Escalation is a per-run decision, never a permanent assignment. The router may
+select a higher-cost model only when the task class justifies it and a one-line
+reason is recorded in the routing decision. Triggers: repeated bounded-task
+failure · high-impact architecture decisions · concurrency/distributed problems ·
+security-sensitive changes · persistent debugging failure · unresolved critical
+reviewer findings.
 
 **Excluded models:** Muse Spark contributor models (`muse-spark*` on both
 providers) are disabled in `opencode.jsonc` via
@@ -163,7 +186,7 @@ selection is what is blocked, verified with a live `provider.no-route` test.)
 - `external_directory: ask` — anything outside the active workspace prompts.
 - Research/design/review/QA/security agents are edit-denied; only orchestrator
   and implementers may write; nobody but the orchestrator may launch
-  subagents, and only the 19 named specialists + built-in `explore`.
+  subagents, and only the 20 named specialists + built-in `explore`.
 - Rules are ordered (global first, agent last, last match wins — V2 semantics
   per official docs). Policies: none required beyond the model exclusions.
 
@@ -183,18 +206,18 @@ opencode reload
 ## Configuration validation
 
 ```sh
-opencode debug agents     # expect 27 entries: 20 custom + 7 built-in
+opencode debug agents     # expect 21 custom agents from global/agents/ + built-ins
 opencode debug config     # parses without error; shows global opencode.jsonc
                           # (instructions array + playwright-cli rule present)
 opencode models           # escalation models present (disabled models still list)
 ```
 
-Check the essentials: `default_agent = orchestrator`, every custom agent's
-`model` resolves, modes are `primary`/`subagent`, specialists carry
-`subagent: deny`, the orchestrator's allow-list covers every specialist, and
-the 30 baseline rules appear in every merged ruleset, and the
-`instructions` array resolves to `ui-engineering-standards.md` (a live
-session shows it as an instruction update on save).
+Check the essentials: `default_agent = orchestrator`, no custom agent or
+global config pins a model, modes are `primary`/`subagent`, specialists carry
+`subagent: deny`, the orchestrator's allow-list covers every specialist, the
+30 baseline rules appear in every merged ruleset, and the `instructions` array
+resolves to both `ui-engineering-standards.md` and `swarm-coordination.md` (a
+live session shows them as instruction updates on save).
 
 ## Smoke testing
 
@@ -205,8 +228,8 @@ mkdir -p /tmp/oc-smoke && cd /tmp/oc-smoke
 opencode run --agent <id> --auto --format json "<small task with clear acceptance criteria>"
 ```
 
-Verify: role/report-format adherence · correct model (from `opencode debug
-agents`) · no `subagent` tool calls (specialists) · no files created outside
+Verify: role/report-format adherence · no pinned models (every agent inherits
+the session model) · no `subagent` tool calls (specialists) · no files created outside
 the task's intended scope · claims re-run locally (e.g., `node --test`).
 
 ## Troubleshooting
@@ -264,11 +287,11 @@ the task's intended scope · claims re-run locally (e.g., `node --test`).
   `.ui-qa/axe-report.json` in the reference pipeline test). A *CI* a11y
   gate remains a per-project decision; load testing and dependency scanning
   need per-project tooling.
-- The UI standards load ambiently via `instructions` (approved trade-off:
-  every session — including backend-only — carries ~190 lines). V2 has no
-  per-agent instructions; if token cost ever outweighs the load guarantee,
-  swap the `instructions` entry for a `skills/` entry in one config line
-  (weaker: loading becomes agent-discretion).
+- The UI standards and swarm coordination standard load ambiently via
+  `instructions` (approved trade-off: every session — including backend-only —
+  carries both documents). V2 has no per-agent instructions; if token cost ever
+  outweighs the load guarantee, swap the `instructions` entries for `skills/`
+  entries in one config line (weaker: loading becomes agent-discretion).
 - `external_directory: ask` means cross-directory reads in sessions prompt
   unless approved.
 - SEO specialist is dormant by design — invoke only for products with a web

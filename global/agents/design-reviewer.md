@@ -1,7 +1,6 @@
 ---
 description: Independent visual design reviewer — rendered-UI inspection from screenshots, rubric-based quality gate, severity-ranked visual/UX findings with actionable corrections
 mode: subagent
-model: opencode-go/mimo-v2.6-flash
 color: "#f43f5e"
 permissions:
   - action: edit

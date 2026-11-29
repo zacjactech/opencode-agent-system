@@ -1,0 +1,23 @@
+{
+  "name": "@opencode-swarm/control-plane",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-aware parallel execution, session swarm management and free-first model routing for OpenCode.",
+  "bin": {
+    "opencode-swarm": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "doctor": "node ./src/cli.ts doctor"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}

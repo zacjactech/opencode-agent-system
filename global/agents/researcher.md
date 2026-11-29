@@ -1,7 +1,6 @@
 ---
 description: External research specialist — official documentation, technical alternatives, library comparisons, API references, evidence-backed recommendations
 mode: subagent
-model: opencode/mimo-v2.6-flash-free
 color: "#0ea5e9"
 permissions:
   - action: edit

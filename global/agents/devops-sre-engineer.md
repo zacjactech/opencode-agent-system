@@ -1,7 +1,6 @@
 ---
 description: DevOps and SRE specialist — CI/CD, deployment architecture, Docker, infrastructure, observability, alerting, backup/rollback, reliability engineering, incident readiness, plus infrastructure performance and capacity engineering (load/stress/spike/soak, p50/p95/p99 evidence, capacity estimation)
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash
 color: "#64748b"
 permissions:
   - action: subagent

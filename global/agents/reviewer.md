@@ -1,7 +1,6 @@
 ---
 description: Read-only review specialist — security, code quality, architecture, performance, test coverage, regression detection, production readiness, and release readiness (checklist, versioning, migration/rollback, release notes, go/no-go verdict)
 mode: subagent
-model: opencode-go/glm-5.3-flash
 color: "#eab308"
 permissions:
   - action: edit

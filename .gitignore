@@ -4,6 +4,15 @@ service.json
 .env.*
 !.env.example
 
+# Parallel-execution coordination state (plans, task state, session ids,
+# swarm reports, audit logs). Lives inside whatever project a swarm runs
+# against and must never be committed.
+.opencode-swarm/
+
+# Node
+node_modules/
+*.tsbuildinfo
+
 # Editor/OS noise
 .DS_Store
 *.swp
